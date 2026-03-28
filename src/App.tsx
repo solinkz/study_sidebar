@@ -12,6 +12,20 @@ function App() {
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
     document.documentElement.style.colorScheme = theme;
+
+    const faviconHref =
+      theme === "dark" ? "/logo/icon-dark.svg" : "/logo/icon.svg";
+    let favicon = document.getElementById("app-favicon") as HTMLLinkElement | null;
+
+    if (!favicon) {
+      favicon = document.createElement("link");
+      favicon.id = "app-favicon";
+      favicon.rel = "icon";
+      favicon.type = "image/svg+xml";
+      document.head.appendChild(favicon);
+    }
+
+    favicon.href = faviconHref;
   }, [theme]);
 
   return (
