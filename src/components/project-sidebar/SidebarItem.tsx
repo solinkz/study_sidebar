@@ -105,15 +105,15 @@ export function SidebarItem({
         type="button"
         onClick={handleClick}
         className={cn(
-          "group flex w-full items-center rounded-2xl border border-transparent text-left transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70 focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar",
+          "group flex w-full items-center rounded-2xl border border-transparent text-left transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-50 dark:focus-visible:ring-zinc-600 dark:focus-visible:ring-offset-zinc-900",
           collapsed
             ? "justify-center px-0 py-2.5"
             : "justify-between px-3 py-2.5",
           (isItemActive || isBranchActive) &&
-            "border-sidebar-border/80 bg-sidebar-accent text-sidebar-accent-foreground shadow-sm",
+            "border-zinc-300 bg-zinc-200/80 text-zinc-950 shadow-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100",
           !isItemActive &&
             !isBranchActive &&
-            "text-sidebar-foreground/72 hover:border-sidebar-border/70 hover:bg-sidebar-accent/70 hover:text-sidebar-foreground",
+            "text-zinc-600 hover:border-zinc-200 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:border-zinc-800 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-100",
         )}
         style={collapsed ? undefined : { paddingLeft: 12 + depthPadding }}
       >
@@ -122,8 +122,8 @@ export function SidebarItem({
             className={cn(
               "flex size-8 shrink-0 items-center justify-center rounded-xl transition-colors duration-200 ease-out",
               isItemActive || isBranchActive
-                ? "bg-primary/12 text-primary dark:bg-primary/18"
-                : "bg-sidebar-accent/70 text-sidebar-foreground/70 group-hover:bg-sidebar-accent",
+                ? "bg-zinc-950 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-950"
+                : "bg-zinc-100 text-zinc-500 group-hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:group-hover:bg-zinc-700",
             )}
           >
             <Icon className="size-4" />
@@ -135,7 +135,7 @@ export function SidebarItem({
                 {node.label}
               </span>
               {node.pinned ? (
-                <span className="block text-[11px] text-muted-foreground">
+                <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">
                   Pinned for quick access
                 </span>
               ) : null}
@@ -149,7 +149,7 @@ export function SidebarItem({
             {isFolder ? (
               <ChevronRight
                 className={cn(
-                  "size-4 text-muted-foreground transition-transform duration-200 ease-out",
+                  "size-4 text-zinc-400 transition-transform duration-200 ease-out dark:text-zinc-500",
                   isExpanded && "rotate-90",
                 )}
               />
@@ -186,7 +186,7 @@ export function SidebarItem({
                   ))
               ) : (
                 <div
-                  className="rounded-2xl border border-dashed border-sidebar-border/80 bg-sidebar-accent/30 px-3 py-3 text-xs text-muted-foreground"
+                  className="rounded-2xl border border-dashed border-zinc-200 bg-zinc-100/80 px-3 py-3 text-xs text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-400"
                   style={{ marginLeft: 26 + depthPadding }}
                 >
                   Empty folder placeholder. This is intentionally simple so you can
