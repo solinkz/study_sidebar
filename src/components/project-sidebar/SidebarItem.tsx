@@ -130,9 +130,11 @@ export function SidebarItem({
       <div className="group/sidebar-item relative">
         {/* This is the shared row shell for both leaf items and folders.
             The row owns hover, active, collapsed, and focus styling. */}
-        <button
+        <motion.button
           type="button"
           onClick={handleClick}
+          whileTap={{ scale: 0.98 }}
+          transition={{ duration: 0.12, ease: [0.22, 1, 0.36, 1] }}
           className={cn(
             "group flex w-full items-center rounded-2xl border border-transparent text-left transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-50 dark:focus-visible:ring-zinc-600 dark:focus-visible:ring-offset-zinc-900",
             collapsed
@@ -146,7 +148,10 @@ export function SidebarItem({
         >
           {/* Left cluster: icon plus the text label. In collapsed mode the text is
               removed, leaving the icon as the primary wayfinding cue. */}
-          <span className="flex min-w-0 items-center gap-3">
+          <span className={cn(
+            "flex min-w-0 items-center transition-[gap] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+            collapsed ? "gap-0" : "gap-3",
+          )}>
             <span
               className={cn(
                 "flex size-8 shrink-0 items-center justify-center rounded-xl transition-colors duration-200 ease-out",
@@ -162,33 +167,41 @@ export function SidebarItem({
               )}
             </span>
 
-            {!collapsed ? (
-              <span className="min-w-0 space-y-1">
-                <span className="block truncate text-[13px] font-medium">
-                  {node.label}
-                </span>
+            <span className={cn(
+              "min-w-0 transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+              collapsed ? "w-0 overflow-hidden opacity-0" : "opacity-100",
+            )}>
+              <span className="block truncate whitespace-nowrap text-[13px] font-medium">
+                {node.label}
               </span>
-            ) : null}
+            </span>
           </span>
 
           {/* Right cluster: optional badge plus the chevron affordance for folders.
               This disappears in collapsed mode to keep the rail visually clean. */}
-          {!collapsed ? (
-            <span className="ml-2 flex shrink-0 items-center gap-2">
-              {node.badge ? <Badge className="bg-pink-100 dark:bg-pink-500/20  text-pink-700 dark:text-pink-400 border-pink-200 dark:border-pink-700/20">{node.badge}</Badge> : null}
-              {isPinnedStudy ? <span className="w-5" aria-hidden="true" /> : null}
-              {isFolder ? <span className="w-5" aria-hidden="true" /> : null}
-              {isFolder ? (
-                <ChevronRight
-                  className={cn(
-                    "size-4 text-zinc-400 transition-transform duration-200 ease-out dark:text-zinc-500",
-                    isExpanded && "rotate-90",
-                  )}
-                />
-              ) : null}
-            </span>
-          ) : null}
-        </button>
+          <span className={cn(
+            "flex shrink-0 items-center gap-2 transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+            collapsed ? "w-0 overflow-hidden opacity-0" : "ml-2 opacity-100",
+          )}>
+            {node.badge ? (
+              <Badge className={cn(
+                "bg-pink-100 dark:bg-pink-500/20 text-pink-700 dark:text-pink-400 border-pink-200 dark:border-pink-700/20",
+                isPinnedStudy && "transition-transform duration-150 ease-out group-hover/sidebar-item:-translate-x-6",
+              )}>
+                {node.badge}
+              </Badge>
+            ) : null}
+            {isFolder ? <span className="w-5" aria-hidden="true" /> : null}
+            {isFolder ? (
+              <ChevronRight
+                className={cn(
+                  "size-4 text-zinc-400 transition-transform duration-200 ease-out dark:text-zinc-500",
+                  isExpanded && "rotate-90",
+                )}
+              />
+            ) : null}
+          </span>
+        </motion.button>
 
         {!collapsed && isPinnedStudy ? (
           <TooltipProvider delayDuration={80}>
@@ -224,9 +237,13 @@ export function SidebarItem({
         ) : null}
 
         {!collapsed && isFolder ? (
-          <button
+          <motion.button
             type="button"
             aria-label={`Add to ${node.label}`}
+            initial={false}
+            whileHover={{ scale: 1.04 }}
+            whileTap={{ scale: 0.9, rotate: 90 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
             onClick={(event) => {
               event.preventDefault();
               event.stopPropagation();
@@ -234,7 +251,7 @@ export function SidebarItem({
             className="absolute right-9 top-1/2 z-10 flex size-5 -translate-y-1/2 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-500 opacity-0 pointer-events-none scale-95 transition-all duration-150 ease-out group-hover/sidebar-item:pointer-events-auto group-hover/sidebar-item:scale-100 group-hover/sidebar-item:opacity-100 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 dark:focus-visible:ring-zinc-600 dark:focus-visible:ring-offset-zinc-900"
           >
             <Plus className="size-3.5" />
-          </button>
+          </motion.button>
         ) : null}
       </div>
 

@@ -36,23 +36,32 @@ export function SidebarSection({
 
   return (
     <section className="space-y-1">
-      {!collapsed ? (
-        <div>
-          {/* Expanded mode shows the section heading and item count so the tree
-              reads as a set of grouped navigation buckets. */}
-          <div className="flex items-center gap-1 px-3">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
-              {node.label}
-            </span>
-            <span className="text-[11px] text-zinc-400 font-semibold dark:text-zinc-500">
-              ({items.length})
-            </span>
-          </div>
+      <div
+        className={cn(
+          "relative flex items-center px-3",
+          collapsed ? "justify-center" : "justify-start",
+        )}
+      >
+        {/* Expanded: section heading + count */}
+        <div
+          className={cn(
+            "flex items-center gap-1 whitespace-nowrap text-left transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+            collapsed ? "w-0 overflow-hidden opacity-0" : "opacity-100",
+          )}
+        >
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+            {node.label}
+          </span>
+          <span className="text-[11px] text-zinc-400 font-semibold dark:text-zinc-500">
+            ({items.length})
+          </span>
         </div>
-      ) : (
-        <div className="flex justify-center">
-          {/* Collapsed mode swaps the heading for a tiny marker so we keep a hint
-              of section structure without spending horizontal space. */}
+
+        {/* Collapsed: tiny dot marker */}
+        <div className={cn(
+          "absolute inset-0 flex items-center justify-center transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          collapsed ? "opacity-100" : "opacity-0 pointer-events-none",
+        )}>
           <div
             className={cn(
               "h-1.5 w-1.5 rounded-full bg-zinc-300 dark:bg-zinc-700",
@@ -61,7 +70,7 @@ export function SidebarSection({
             )}
           />
         </div>
-      )}
+      </div>
 
       {/* The body is just a thin wrapper around the shared row renderer.
           All hover/active/folder interaction behavior stays inside `SidebarItem`. */}

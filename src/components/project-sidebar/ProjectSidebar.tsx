@@ -69,31 +69,42 @@ function DockActionRow({
   shortcut,
 }: DockActionRowProps) {
   return (
-    <button
+    <motion.button
       type="button"
+      whileTap={{ scale: 0.98 }}
+      transition={{ duration: 0.12, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
         "group flex w-full items-center rounded-2xl border border-transparent text-left transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-50 hover:border-zinc-200 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:border-zinc-800 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-100 dark:focus-visible:ring-zinc-600 dark:focus-visible:ring-offset-zinc-900",
         collapsed ? "justify-center px-0 py-2.5" : "justify-between px-3 py-2.5",
         "text-zinc-600",
       )}
     >
-      <span className="flex min-w-0 items-center gap-3">
+      <span className={cn(
+        "flex min-w-0 items-center transition-[gap] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+        collapsed ? "gap-0" : "gap-3",
+      )}>
         <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-zinc-200/70 text-zinc-500 transition-colors duration-200 ease-out group-hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:group-hover:bg-zinc-700">
           <Icon className="size-4" />
         </span>
 
-        {!collapsed ? (
-          <span className="block truncate text-[13px] font-medium">{label}</span>
-        ) : null}
+        <span className={cn(
+          "min-w-0 transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          collapsed ? "w-0 overflow-hidden opacity-0" : "opacity-100",
+        )}>
+          <span className="block truncate whitespace-nowrap text-[13px] font-medium">{label}</span>
+        </span>
       </span>
 
-      {!collapsed ? (
+      <span className={cn(
+        "transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+        collapsed ? "w-0 overflow-hidden opacity-0" : "opacity-100",
+      )}>
         <kbd className="inline-flex h-6 items-center gap-1 rounded-lg border border-zinc-200 bg-white/90 px-2 text-[10px] font-semibold tracking-[0.06em] text-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-600">
           <Command className="size-3" />
           <span className="leading-none">{shortcut}</span>
         </kbd>
-      ) : null}
-    </button>
+      </span>
+    </motion.button>
   );
 }
 
@@ -351,7 +362,7 @@ export function ProjectSidebar({
   return (
     <aside
       className={cn(
-        "relative flex h-screen shrink-0 flex-col border-r border-zinc-200 bg-zinc-50 text-zinc-950 transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100",
+        "relative flex h-screen shrink-0 flex-col overflow-hidden border-r border-zinc-200 bg-zinc-50 text-zinc-950 transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100",
         collapsed ? "w-22" : "w-82",
       )}
     >
@@ -367,22 +378,28 @@ export function ProjectSidebar({
           <div className={cn("space-y-4 pb-4 pt-5", contentPadding)}>
             <div
               className={cn(
-                "flex items-center justify-between gap-3 py-3 pl-3 transition-all duration-200 ease-out dark:text-zinc-100",
-                collapsed && "justify-center px-0",
+                "flex items-center py-3 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:text-zinc-100",
+                collapsed ? "justify-center gap-0 px-0" : "justify-between gap-3 pl-3",
               )}
               title={workspaceLabel}
             >
-              {!collapsed ? (
+              <span className={cn(
+                "transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                collapsed ? "w-0 overflow-hidden opacity-0" : "opacity-100",
+              )}>
                 <img
                   src="/logo/logo.svg"
                   alt="IX Study"
                   className="h-6 w-auto max-w-28 object-contain transition-[filter] duration-200 ease-out dark:invert"
                 />
-              ) : null}
+              </span>
 
-              <button
+              <motion.button
                 type="button"
                 onClick={() => setCollapsed((current) => !current)}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.92 }}
+                transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
                 className="flex size-10 shrink-0 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-600  transition-colors duration-200 ease-out hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 dark:focus-visible:ring-zinc-600 dark:focus-visible:ring-offset-zinc-950"
                 aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               >
@@ -391,7 +408,7 @@ export function ProjectSidebar({
                 ) : (
                   <PanelLeftClose className="size-4" />
                 )}
-              </button>
+              </motion.button>
 
               <span className="sr-only">{workspaceLabel}</span>
             </div>
@@ -497,6 +514,7 @@ export function ProjectSidebar({
                             type="button"
                             role="menuitem"
                             variants={menuItemVariants}
+                            whileTap={{ scale: 0.97, x: -2 }}
                             onClick={() => setProfileMenuOpen(false)}
                             className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm text-zinc-600 transition-colors duration-150 ease-out hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 dark:focus-visible:ring-zinc-600 dark:focus-visible:ring-offset-zinc-900"
                           >
@@ -519,42 +537,52 @@ export function ProjectSidebar({
 
               <div
                 className={cn(
-                  "flex items-center rounded-2xl border border-transparent text-zinc-700 transition-colors duration-200 ease-out dark:text-zinc-200",
-                  collapsed ? "justify-between px-2.5 py-2" : "justify-between px-3 py-2.5",
+                  "flex items-center rounded-2xl border border-transparent text-zinc-700 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:text-zinc-200",
+                  collapsed ? "justify-center px-0 py-2" : "justify-between px-3 py-2.5",
                 )}
               >
                 {/* Left side of the fixed profile dock: avatar plus identity copy.
                     In collapsed mode the text is removed and only the avatar remains. */}
-                <div className="flex min-w-0 items-center gap-3">
+                <div className={cn(
+                  "flex min-w-0 items-center transition-[gap] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                  collapsed ? "gap-0" : "gap-3",
+                )}>
                   <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 via-orange-400 to-pink-500 text-[13px] font-semibold text-white ">
                     {profileStub.initials}
                   </div>
 
-                  {!collapsed ? (
-                    <div className="min-w-0">
-                      <p className="truncate text-[13px] font-medium text-zinc-900 dark:text-zinc-100">
-                        {profileStub.name}
-                      </p>
-                      <p className="truncate text-[11px] text-zinc-400 dark:text-zinc-500">
-                        {profileStub.tier}
-                      </p>
-                    </div>
-                  ) : null}
+                  <div className={cn(
+                    "min-w-0 transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                    collapsed ? "w-0 overflow-hidden opacity-0" : "opacity-100",
+                  )}>
+                    <p className="truncate whitespace-nowrap text-[13px] font-medium text-zinc-900 dark:text-zinc-100">
+                      {profileStub.name}
+                    </p>
+                    <p className="truncate whitespace-nowrap text-[11px] text-zinc-400 dark:text-zinc-500">
+                      {profileStub.tier}
+                    </p>
+                  </div>
                 </div>
 
                 {/* Right side of the dock: the trigger that toggles the floating
                     profile menu rendered above. */}
-                <button
+                <motion.button
                   ref={profileTriggerRef}
                   type="button"
                   aria-haspopup="menu"
                   aria-expanded={profileMenuOpen}
                   aria-label="Open profile menu"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.92 }}
+                  transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
                   onClick={() => setProfileMenuOpen((current) => !current)}
-                  className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-white/85 text-zinc-500  transition-colors duration-200 ease-out hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 dark:focus-visible:ring-zinc-600 dark:focus-visible:ring-offset-zinc-900"
+                  className={cn(
+                    "flex size-8 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-white/85 text-zinc-500 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 dark:focus-visible:ring-zinc-600 dark:focus-visible:ring-offset-zinc-900",
+                    collapsed && "w-0 overflow-hidden border-transparent opacity-0",
+                  )}
                 >
                   <MoreHorizontal className="size-4" />
-                </button>
+                </motion.button>
               </div>
             </div>
           </div>
