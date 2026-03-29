@@ -103,7 +103,7 @@ export function ProjectSidebar({
     <aside
       className={cn(
         "relative flex h-screen shrink-0 flex-col border-r border-zinc-200 bg-zinc-50 text-zinc-950 transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100",
-        collapsed ? "w-[92px]" : "w-[328px]",
+        collapsed ? "w-22" : "w-82",
       )}
     >
       <div className="relative flex h-full flex-col">
@@ -120,7 +120,7 @@ export function ProjectSidebar({
               <img
                 src="/logo/logo.svg"
                 alt="IX Study"
-                className="h-6 w-auto max-w-[112px] object-contain transition-[filter] duration-200 ease-out dark:invert"
+                className="h-6 w-auto max-w-28 object-contain transition-[filter] duration-200 ease-out dark:invert"
               />
             ) : null}
 

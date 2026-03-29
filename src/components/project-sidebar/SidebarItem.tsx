@@ -33,6 +33,8 @@ import type {
   SidebarNode,
 } from "@/components/project-sidebar/types";
 
+// The sidebar data stores icon names as strings, so this map translates the
+// serializable data shape into real Lucide components at render time.
 const iconMap: Record<SidebarIconName, LucideIcon> = {
   Activity,
   Archive,
@@ -65,6 +67,8 @@ interface SidebarItemProps {
   onToggleFolder: (folder: SidebarFolderNode) => void;
 }
 
+// Folder rows should look active whenever one of their descendants is active.
+// This recursive helper is what gives parent branches their highlighted state.
 function branchContainsActive(node: SidebarNode, activeItemId: string): boolean {
   if (node.type === "item") {
     return node.id === activeItemId;
@@ -82,6 +86,7 @@ export function SidebarItem({
   onSelectItem,
   onToggleFolder,
 }: SidebarItemProps) {
+  // These derived flags separate "what this node is" from "how it should look".
   const isFolder = node.type === "folder";
   const isExpanded = isFolder && expandedFolderIds.has(node.id);
   const isItemActive = node.type === "item" && activeItemId === node.id;
@@ -90,6 +95,7 @@ export function SidebarItem({
   const shouldShowChildren = isFolder && !collapsed && isExpanded;
   const depthPadding = collapsed ? 0 : depth * 14;
 
+  // Folder clicks toggle the branch. Item clicks mark that item as the active destination.
   const handleClick = () => {
     if (node.type === "folder") {
       onToggleFolder(node);
@@ -100,7 +106,9 @@ export function SidebarItem({
   };
 
   return (
-    <div className="space-y-1">
+    <div>
+      {/* This is the shared row shell for both leaf items and folders.
+          The row owns hover, active, collapsed, and focus styling. */}
       <button
         type="button"
         onClick={handleClick}
@@ -117,6 +125,8 @@ export function SidebarItem({
         )}
         style={collapsed ? undefined : { paddingLeft: 12 + depthPadding }}
       >
+        {/* Left cluster: icon plus the text label. In collapsed mode the text is
+            removed, leaving the icon as the primary wayfinding cue. */}
         <span className="flex min-w-0 items-center gap-3">
           <span
             className={cn(
@@ -134,15 +144,13 @@ export function SidebarItem({
               <span className="block truncate text-[13px] font-medium">
                 {node.label}
               </span>
-              {node.pinned ? (
-                <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">
-                  Pinned for quick access
-                </span>
-              ) : null}
+              
             </span>
           ) : null}
         </span>
 
+        {/* Right cluster: optional badge plus the chevron affordance for folders.
+            This disappears in collapsed mode to keep the rail visually clean. */}
         {!collapsed ? (
           <span className="ml-2 flex shrink-0 items-center gap-2">
             {node.badge ? <Badge>{node.badge}</Badge> : null}
@@ -160,6 +168,8 @@ export function SidebarItem({
 
       <AnimatePresence initial={false}>
         {shouldShowChildren ? (
+          // Nested rows only render when the folder is open and the sidebar is expanded.
+          // Framer Motion handles the height/opacity reveal so the hierarchy feels smoother.
           <motion.div
             key={`${node.id}-children`}
             initial={{ height: 0, opacity: 0 }}
@@ -170,6 +180,8 @@ export function SidebarItem({
           >
             <div className="space-y-1 pl-2">
               {node.children.length > 0 ? (
+                // Children recurse through the same component so nested folders
+                // automatically inherit the exact same row behavior and styling.
                 node.children
                   .filter((child): child is SidebarItemNode | SidebarFolderNode => child.type !== "section")
                   .map((child) => (
@@ -185,6 +197,8 @@ export function SidebarItem({
                     />
                   ))
               ) : (
+                // Empty folders still get a minimal placeholder so you can decide
+                // later whether empty states belong in the final study.
                 <div
                   className="rounded-2xl border border-dashed border-zinc-200 bg-zinc-100/80 px-3 py-3 text-xs text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-400"
                   style={{ marginLeft: 26 + depthPadding }}

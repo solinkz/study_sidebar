@@ -77,33 +77,6 @@ export const sidebarData: SidebarNode[] = [
     ],
   },
   {
-    id: "data-views",
-    label: "Data Views",
-    type: "folder",
-    icon: "Database",
-    children: [
-      {
-        id: "sales-dashboard-cleanup",
-        label: "Sales Dashboard Cleanup",
-        type: "item",
-        icon: "BarChart3",
-      },
-      {
-        id: "customer-support-signal-review",
-        label:
-          "Customer Support Escalation Pattern Review for Enterprise Accounts",
-        type: "item",
-        icon: "MessagesSquare",
-      },
-      {
-        id: "retention-cohort-review",
-        label: "Retention Cohort Review",
-        type: "item",
-        icon: "Activity",
-      },
-    ],
-  },
-  {
     id: "archives",
     label: "Archives",
     type: "folder",
