@@ -23,7 +23,7 @@ export function ThemeToggle({
       variant="outline"
       size="icon"
       className={cn(
-        "h-11 w-11 rounded-2xl border-zinc-200 bg-white/80 text-zinc-700 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-white/70 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-200 dark:supports-[backdrop-filter]:bg-zinc-900/70",
+        "h-11 w-11 rounded-2xl border-zinc-200 bg-white/80 text-zinc-700 backdrop-blur supports-[backdrop-filter]:bg-white/70 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-200 dark:supports-[backdrop-filter]:bg-zinc-900/70",
         className,
       )}
       onClick={onToggle}

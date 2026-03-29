@@ -131,7 +131,7 @@ export function SidebarItem({
               ? "justify-center px-0 py-2.5"
               : "justify-between px-3 py-2.5",
             isItemActive &&
-              "border-zinc-300 bg-zinc-200/80 text-zinc-950 shadow-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100",
+              "border-zinc-200 bg-zinc-200/50 text-zinc-950 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100",
             !isItemActive &&
               "text-zinc-600 hover:border-zinc-200 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:border-zinc-800 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-100",
           )}
@@ -189,7 +189,7 @@ export function SidebarItem({
               event.preventDefault();
               event.stopPropagation();
             }}
-            className="absolute right-9 top-1/2 z-10 flex size-5 -translate-y-1/2 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-500 opacity-0 pointer-events-none scale-95 transition-all duration-150 ease-out group-hover/sidebar-item:pointer-events-auto group-hover/sidebar-item:scale-100 group-hover/sidebar-item:opacity-100 group-focus-within/sidebar-item:pointer-events-auto group-focus-within/sidebar-item:scale-100 group-focus-within/sidebar-item:opacity-100 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 dark:focus-visible:ring-zinc-600 dark:focus-visible:ring-offset-zinc-900"
+            className="absolute right-9 top-1/2 z-10 flex size-5 -translate-y-1/2 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-500 opacity-0 pointer-events-none scale-95 transition-all duration-150 ease-out group-hover/sidebar-item:pointer-events-auto group-hover/sidebar-item:scale-100 group-hover/sidebar-item:opacity-100 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 dark:focus-visible:ring-zinc-600 dark:focus-visible:ring-offset-zinc-900"
           >
             <Plus className="size-3.5" />
           </button>
