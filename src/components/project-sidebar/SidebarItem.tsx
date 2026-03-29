@@ -20,12 +20,19 @@ import {
   MessagesSquare,
   NotebookPen,
   PanelsTopLeft,
+  PinOff,
   Plus,
   Sparkles,
   Timer,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 import type {
@@ -90,6 +97,7 @@ export function SidebarItem({
 }: SidebarItemProps) {
   // These derived flags separate "what this node is" from "how it should look".
   const isFolder = node.type === "folder";
+  const isPinnedStudy = node.type === "item" && node.pinned;
   const isExpanded = isFolder && expandedFolderIds.has(node.id);
   const isItemActive = node.type === "item" && activeItemId === node.id;
   const isBranchActive = isFolder && branchContainsActive(node, activeItemId);
@@ -168,6 +176,7 @@ export function SidebarItem({
           {!collapsed ? (
             <span className="ml-2 flex shrink-0 items-center gap-2">
               {node.badge ? <Badge className="bg-pink-100 dark:bg-pink-500/20  text-pink-700 dark:text-pink-400 border-pink-200 dark:border-pink-700/20">{node.badge}</Badge> : null}
+              {isPinnedStudy ? <span className="w-5" aria-hidden="true" /> : null}
               {isFolder ? <span className="w-5" aria-hidden="true" /> : null}
               {isFolder ? (
                 <ChevronRight
@@ -180,6 +189,39 @@ export function SidebarItem({
             </span>
           ) : null}
         </button>
+
+        {!collapsed && isPinnedStudy ? (
+          <TooltipProvider delayDuration={80}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <motion.button
+                  type="button"
+                  aria-label={`Unpin ${node.label}`}
+                  initial={false}
+                  whileHover={{ scale: 1.04 }}
+                  whileTap={{ scale: 0.97 }}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                  }}
+                  className="absolute right-3 top-1/2 z-10 flex size-5 -translate-y-1/2 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-500 opacity-0 pointer-events-none scale-95 translate-x-1 transition-all duration-150 ease-out group-hover/sidebar-item:pointer-events-auto group-hover/sidebar-item:translate-x-0 group-hover/sidebar-item:scale-100 group-hover/sidebar-item:opacity-100 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 dark:focus-visible:ring-zinc-600 dark:focus-visible:ring-offset-zinc-900"
+                >
+                  <motion.span
+                    initial={false}
+                    className="flex items-center justify-center"
+                    whileHover={{ rotate: -10, scale: 1.05 }}
+                    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <PinOff className="size-3.5" />
+                  </motion.span>
+                </motion.button>
+              </TooltipTrigger>
+              <TooltipContent side="top" align="end">
+                Unpin this study
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        ) : null}
 
         {!collapsed && isFolder ? (
           <button

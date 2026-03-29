@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
   AnimatePresence,
-  LayoutGroup,
   motion,
   useReducedMotion,
 } from "framer-motion";
@@ -155,11 +154,7 @@ export function ProjectSidebar({
   );
   // Profile menu state is intentionally local to the sidebar shell:
   // - `profileMenuOpen` controls whether the dock menu is mounted
-  // - `highlightedMenuItem` drives the shared sliding hover surface inside it
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
-  const [highlightedMenuItem, setHighlightedMenuItem] = useState<string | null>(
-    null,
-  );
   const [hasScrolledTop, setHasScrolledTop] = useState(false);
   const [hasOverflowBelow, setHasOverflowBelow] = useState(false);
   const [dockHeights, setDockHeights] = useState({ top: 188, bottom: 108 });
@@ -172,8 +167,8 @@ export function ProjectSidebar({
   // - `profileTriggerRef` lets Escape return focus to the trigger button
   const profileMenuRef = useRef<HTMLDivElement | null>(null);
   const profileTriggerRef = useRef<HTMLButtonElement | null>(null);
-  // The motion presets keep menu opening, item staggering, and hover travel
-  // consistent without scattering timing values throughout the render tree.
+  // The motion presets keep menu opening and item staggering consistent
+  // without scattering timing values throughout the render tree.
   const menuCardVariants = shouldReduceMotion
     ? {
         hidden: { opacity: 0 },
@@ -223,9 +218,6 @@ export function ProjectSidebar({
           transition: { duration: 0.1, ease: menuEaseIn },
         },
       };
-  const hoverPillTransition = shouldReduceMotion
-    ? { duration: 0.03 }
-    : { type: "spring" as const, stiffness: 400, damping: 44, mass: .9 };
 
   const handleFolderToggle = (folder: SidebarFolderNode) => {
     // In collapsed mode we restore the full sidebar first so the nested state is
@@ -255,7 +247,6 @@ export function ProjectSidebar({
 
   useEffect(() => {
     setProfileMenuOpen(false);
-    setHighlightedMenuItem(null);
   }, [collapsed]);
 
   useEffect(() => {
@@ -318,12 +309,6 @@ export function ProjectSidebar({
       viewport.removeEventListener("scroll", updateScrollChrome);
     };
   }, [collapsed, expandedFolderIds]);
-
-  useEffect(() => {
-    if (!profileMenuOpen) {
-      setHighlightedMenuItem(null);
-    }
-  }, [profileMenuOpen]);
 
   useEffect(() => {
     if (!profileMenuOpen) {
@@ -502,68 +487,32 @@ export function ProjectSidebar({
                     initial="hidden"
                     animate="visible"
                     exit="exit"
-                    onMouseLeave={() => setHighlightedMenuItem(null)}
                     className="absolute bottom-12 -right-2 z-30 mb-3 w-56 origin-bottom-right rounded-2xl border border-zinc-200 bg-white/96 p-1.5 shadow-[0_20px_50px_-25px_rgba(24,24,27,0.55)] supports-[backdrop-filter]:bg-white/88 supports-[backdrop-filter]:backdrop-blur-xl dark:border-zinc-800 dark:bg-zinc-900/96 dark:supports-[backdrop-filter]:bg-zinc-900/88"
                   >
-                    <LayoutGroup id="profile-menu-hover">
-                      {profileMenuGroups.map((group, groupIndex) => (
-                        <div key={group[0].label}>
-                          {group.map(({ label, icon: Icon }) => {
-                            const isHighlighted = highlightedMenuItem === label;
+                    {profileMenuGroups.map((group, groupIndex) => (
+                      <div key={group[0].label}>
+                        {group.map(({ label, icon: Icon }) => (
+                          <motion.button
+                            key={label}
+                            type="button"
+                            role="menuitem"
+                            variants={menuItemVariants}
+                            onClick={() => setProfileMenuOpen(false)}
+                            className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm text-zinc-600 transition-colors duration-150 ease-out hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 dark:focus-visible:ring-zinc-600 dark:focus-visible:ring-offset-zinc-900"
+                          >
+                            <Icon className="size-4 shrink-0 text-zinc-400 transition-colors duration-150 ease-out dark:text-zinc-500" />
+                            <span>{label}</span>
+                          </motion.button>
+                        ))}
 
-                            return (
-                              // Each menu item participates in two interactions:
-                              // entry stagger on open, and the shared hover pill
-                              // that glides between rows as the pointer moves.
-                              <motion.button
-                                key={label}
-                                type="button"
-                                role="menuitem"
-                                variants={menuItemVariants}
-                                onClick={() => setProfileMenuOpen(false)}
-                                onMouseEnter={() => setHighlightedMenuItem(label)}
-                                onFocus={() => setHighlightedMenuItem(label)}
-                                className="relative flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm text-zinc-600 transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:text-zinc-300 dark:focus-visible:ring-zinc-600 dark:focus-visible:ring-offset-zinc-900"
-                              >
-                                {isHighlighted ? (
-                                  <motion.div
-                                    layoutId="profile-menu-hover-pill"
-                                    className="absolute inset-0 rounded-xl bg-zinc-100 dark:bg-zinc-800"
-                                    transition={hoverPillTransition}
-                                  />
-                                ) : null}
-
-                                <Icon
-                                  className={cn(
-                                    "relative z-10 size-4 shrink-0 transition-colors duration-150 ease-out",
-                                    isHighlighted
-                                      ? "text-zinc-600 dark:text-zinc-300"
-                                      : "text-zinc-400 dark:text-zinc-500",
-                                  )}
-                                />
-                                <span
-                                  className={cn(
-                                    "relative z-10 transition-colors duration-150 ease-out",
-                                    isHighlighted
-                                      ? "text-zinc-950 dark:text-zinc-100"
-                                      : "text-zinc-600 dark:text-zinc-300",
-                                  )}
-                                >
-                                  {label}
-                                </span>
-                              </motion.button>
-                            );
-                          })}
-
-                          {groupIndex < profileMenuGroups.length - 1 ? (
-                            <motion.div
-                              variants={menuItemVariants}
-                              className="-mx-1.5 my-1 h-px bg-zinc-200 dark:bg-zinc-800"
-                            />
-                          ) : null}
-                        </div>
-                      ))}
-                    </LayoutGroup>
+                        {groupIndex < profileMenuGroups.length - 1 ? (
+                          <motion.div
+                            variants={menuItemVariants}
+                            className="-mx-1.5 my-1 h-px bg-zinc-200 dark:bg-zinc-800"
+                          />
+                        ) : null}
+                      </div>
+                    ))}
                   </motion.div>
                 ) : null}
               </AnimatePresence>
