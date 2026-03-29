@@ -190,11 +190,11 @@ export function ProjectSidebar({
           scale: 1,
           y: 0,
           transition: {
-            duration: 0.22,
+            duration: 0.01,
             ease: menuEaseOut,
             when: "beforeChildren" as const,
-            staggerChildren: 0.035,
-            delayChildren: 0.02,
+            staggerChildren: 0.022,
+            delayChildren: 0.01,
           },
         },
         exit: {
@@ -215,7 +215,7 @@ export function ProjectSidebar({
         visible: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.18, ease: menuEaseOut },
+          transition: { duration: 0.12, ease: menuEaseOut },
         },
         exit: {
           opacity: 0,
