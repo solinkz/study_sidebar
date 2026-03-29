@@ -96,7 +96,14 @@ export function SidebarItem({
   // That matters here because expanding `Archives` reveals child rows that can also use
   // folder-like icons, and we never want that render path to crash on an unknown key.
   const Icon = iconMap[node.icon] ?? Folder;
+  const visibleChildren = isFolder
+    ? node.children.filter(
+        (child): child is SidebarItemNode | SidebarFolderNode =>
+          child.type !== "section",
+      )
+    : [];
   const shouldShowChildren = isFolder && !collapsed && isExpanded;
+  const shouldShowGuide = shouldShowChildren && visibleChildren.length > 0;
   const depthPadding = collapsed ? 0 : depth * 14;
 
   // Folder clicks toggle the branch. Item clicks mark that item as the active destination.
@@ -127,7 +134,7 @@ export function SidebarItem({
             !isBranchActive &&
             "text-zinc-600 hover:border-zinc-200 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:border-zinc-800 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-100",
         )}
-        style={collapsed ? undefined : { paddingLeft: 12 + depthPadding }}
+        
       >
         {/* Left cluster: icon plus the text label. In collapsed mode the text is
             removed, leaving the icon as the primary wayfinding cue. */}
@@ -137,7 +144,7 @@ export function SidebarItem({
               "flex size-8 shrink-0 items-center justify-center rounded-xl transition-colors duration-200 ease-out",
               isItemActive || isBranchActive
                 ? "bg-zinc-950 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-950"
-                : "bg-zinc-100 text-zinc-500 group-hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:group-hover:bg-zinc-700",
+                : "bg-zinc-200/70 text-zinc-500 group-hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:group-hover:bg-zinc-700",
             )}
           >
             {isFolder && node.icon !== "Archive" ? (
@@ -186,13 +193,23 @@ export function SidebarItem({
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden"
           >
-            <div className="space-y-1 pl-2">
-              {node.children.length > 0 ? (
+            <div className="relative pt-1 pl-8">
+              {/* The guide line is a single branch-level decoration, not a per-row border.
+                  Keeping it inside the animated wrapper makes it reveal and collapse with
+                  the children while still respecting recursive folder indentation. */}
+              {shouldShowGuide ? (
+                <div
+                  aria-hidden="true"
+                  className="absolute top-0 -mt-4 bottom-3 border-l border-dashed border-zinc-300/90 dark:border-zinc-600/90"
+                  style={{ left: 28 + depthPadding }}
+                />
+              ) : null}
+
+              <div className="space-y-1 pl-2">
+                {visibleChildren.length > 0 ? (
                 // Children recurse through the same component so nested folders
                 // automatically inherit the exact same row behavior and styling.
-                node.children
-                  .filter((child): child is SidebarItemNode | SidebarFolderNode => child.type !== "section")
-                  .map((child) => (
+                visibleChildren.map((child) => (
                     <SidebarItem
                       key={child.id}
                       node={child}
@@ -204,7 +221,7 @@ export function SidebarItem({
                       onToggleFolder={onToggleFolder}
                     />
                   ))
-              ) : (
+                ) : (
                 // Empty folders still get a minimal placeholder so you can decide
                 // later whether empty states belong in the final study.
                 <div
@@ -214,7 +231,8 @@ export function SidebarItem({
                   Empty folder placeholder. This is intentionally simple so you can
                   decide later whether empty states belong in the study.
                 </div>
-              )}
+                )}
+              </div>
             </div>
           </motion.div>
         ) : null}

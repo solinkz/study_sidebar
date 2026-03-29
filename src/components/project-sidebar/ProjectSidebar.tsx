@@ -182,7 +182,7 @@ export function ProjectSidebar({
             ))}
 
             {primaryNodes.length > 0 ? (
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 {primaryNodes.map((node) => (
                   <SidebarItem
                     key={node.id}
