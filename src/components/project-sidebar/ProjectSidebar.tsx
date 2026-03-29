@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  AnimatePresence,
+  LayoutGroup,
+  motion,
+  useReducedMotion,
+} from "framer-motion";
+import {
   CircleHelp,
   Command,
   LogOut,
@@ -30,7 +36,12 @@ const profileStub = {
   initials: "SR",
 };
 
-const profileMenuGroups = [
+interface ProfileMenuAction {
+  label: string;
+  icon: LucideIcon;
+}
+
+const profileMenuGroups: ProfileMenuAction[][] = [
   [
     { label: "Account settings", icon: Settings2 },
     { label: "Help", icon: CircleHelp },
@@ -41,6 +52,9 @@ const profileMenuGroups = [
   ],
   [{ label: "Logout", icon: LogOut }],
 ];
+
+const menuEaseOut = [0.22, 1, 0.36, 1] as const;
+const menuEaseIn = [0.4, 0, 1, 1] as const;
 
 interface DockActionRowProps {
   collapsed: boolean;
@@ -139,15 +153,79 @@ export function ProjectSidebar({
   const [expandedFolderIds, setExpandedFolderIds] = useState(() =>
     getInitialExpandedFolders(data, defaultActiveId),
   );
+  // Profile menu state is intentionally local to the sidebar shell:
+  // - `profileMenuOpen` controls whether the dock menu is mounted
+  // - `highlightedMenuItem` drives the shared sliding hover surface inside it
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [highlightedMenuItem, setHighlightedMenuItem] = useState<string | null>(
+    null,
+  );
   const [hasScrolledTop, setHasScrolledTop] = useState(false);
   const [hasOverflowBelow, setHasOverflowBelow] = useState(false);
   const [dockHeights, setDockHeights] = useState({ top: 188, bottom: 108 });
+  const shouldReduceMotion = useReducedMotion();
   const scrollAreaRef = useRef<HTMLDivElement | null>(null);
   const topDockRef = useRef<HTMLDivElement | null>(null);
   const bottomDockRef = useRef<HTMLDivElement | null>(null);
+  // These refs keep the profile controls coordinated:
+  // - `profileMenuRef` is used for outside-click dismissal
+  // - `profileTriggerRef` lets Escape return focus to the trigger button
   const profileMenuRef = useRef<HTMLDivElement | null>(null);
   const profileTriggerRef = useRef<HTMLButtonElement | null>(null);
+  // The motion presets keep menu opening, item staggering, and hover travel
+  // consistent without scattering timing values throughout the render tree.
+  const menuCardVariants = shouldReduceMotion
+    ? {
+        hidden: { opacity: 0 },
+        visible: {
+          opacity: 1,
+          transition: { duration: 0.12, when: "beforeChildren" as const },
+        },
+        exit: { opacity: 0, transition: { duration: 0.08 } },
+      }
+    : {
+        hidden: { opacity: 0, scale: 0.96, y: 8 },
+        visible: {
+          opacity: 1,
+          scale: 1,
+          y: 0,
+          transition: {
+            duration: 0.22,
+            ease: menuEaseOut,
+            when: "beforeChildren" as const,
+            staggerChildren: 0.035,
+            delayChildren: 0.02,
+          },
+        },
+        exit: {
+          opacity: 0,
+          scale: 0.985,
+          y: 6,
+          transition: { duration: 0.14, ease: menuEaseIn },
+        },
+      };
+  const menuItemVariants = shouldReduceMotion
+    ? {
+        hidden: { opacity: 0 },
+        visible: { opacity: 1, transition: { duration: 0.1 } },
+        exit: { opacity: 0, transition: { duration: 0.08 } },
+      }
+    : {
+        hidden: { opacity: 0, y: 4 },
+        visible: {
+          opacity: 1,
+          y: 0,
+          transition: { duration: 0.18, ease: menuEaseOut },
+        },
+        exit: {
+          opacity: 0,
+          y: 2,
+          transition: { duration: 0.1, ease: menuEaseIn },
+        },
+      };
+  const hoverPillTransition = shouldReduceMotion
+    ? { duration: 0.03 }
+    : { type: "spring" as const, stiffness: 400, damping: 44, mass: .9 };
 
   const handleFolderToggle = (folder: SidebarFolderNode) => {
     // In collapsed mode we restore the full sidebar first so the nested state is
@@ -177,6 +255,7 @@ export function ProjectSidebar({
 
   useEffect(() => {
     setProfileMenuOpen(false);
+    setHighlightedMenuItem(null);
   }, [collapsed]);
 
   useEffect(() => {
@@ -242,9 +321,17 @@ export function ProjectSidebar({
 
   useEffect(() => {
     if (!profileMenuOpen) {
+      setHighlightedMenuItem(null);
+    }
+  }, [profileMenuOpen]);
+
+  useEffect(() => {
+    if (!profileMenuOpen) {
       return;
     }
 
+    // While the profile menu is open, clicking anywhere outside the menu/trigger
+    // closes it, and Escape closes it then restores focus back to the trigger.
     const handlePointerDown = (event: MouseEvent) => {
       const target = event.target as Node;
 
@@ -404,34 +491,82 @@ export function ProjectSidebar({
 
           <div className={cn("pb-4 pt-3", contentPadding)}>
             <div className="relative">
-              {profileMenuOpen ? (
-                <div
-                  ref={profileMenuRef}
-                  role="menu"
-                  className="absolute bottom-12 -right-2 z-30 mb-3 w-56 rounded-2xl border border-zinc-200 bg-white/96 p-1.5 shadow-[0_20px_50px_-25px_rgba(24,24,27,0.55)] supports-[backdrop-filter]:bg-white/88 supports-[backdrop-filter]:backdrop-blur-xl dark:border-zinc-800 dark:bg-zinc-900/96 dark:supports-[backdrop-filter]:bg-zinc-900/88"
-                >
-                  {profileMenuGroups.map((group, groupIndex) => (
-                    <div key={group[0].label}>
-                      {group.map(({ label, icon: Icon }) => (
-                        <button
-                          key={label}
-                          type="button"
-                          role="menuitem"
-                          onClick={() => setProfileMenuOpen(false)}
-                          className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm text-zinc-600 transition-colors duration-150 ease-out hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 dark:focus-visible:ring-zinc-600 dark:focus-visible:ring-offset-zinc-900"
-                        >
-                          <Icon className="size-4 shrink-0 text-zinc-400 dark:text-zinc-500" />
-                          <span>{label}</span>
-                        </button>
-                      ))}
+              <AnimatePresence initial={false}>
+                {profileMenuOpen ? (
+                  // This floating panel is the profile menu itself. It opens upward
+                  // from the dock trigger and owns the menu-card motion treatment.
+                  <motion.div
+                    ref={profileMenuRef}
+                    role="menu"
+                    variants={menuCardVariants}
+                    initial="hidden"
+                    animate="visible"
+                    exit="exit"
+                    onMouseLeave={() => setHighlightedMenuItem(null)}
+                    className="absolute bottom-12 -right-2 z-30 mb-3 w-56 origin-bottom-right rounded-2xl border border-zinc-200 bg-white/96 p-1.5 shadow-[0_20px_50px_-25px_rgba(24,24,27,0.55)] supports-[backdrop-filter]:bg-white/88 supports-[backdrop-filter]:backdrop-blur-xl dark:border-zinc-800 dark:bg-zinc-900/96 dark:supports-[backdrop-filter]:bg-zinc-900/88"
+                  >
+                    <LayoutGroup id="profile-menu-hover">
+                      {profileMenuGroups.map((group, groupIndex) => (
+                        <div key={group[0].label}>
+                          {group.map(({ label, icon: Icon }) => {
+                            const isHighlighted = highlightedMenuItem === label;
 
-                      {groupIndex < profileMenuGroups.length - 1 ? (
-                        <div className="-mx-1.5 my-1 h-px bg-zinc-200 dark:bg-zinc-800" />
-                      ) : null}
-                    </div>
-                  ))}
-                </div>
-              ) : null}
+                            return (
+                              // Each menu item participates in two interactions:
+                              // entry stagger on open, and the shared hover pill
+                              // that glides between rows as the pointer moves.
+                              <motion.button
+                                key={label}
+                                type="button"
+                                role="menuitem"
+                                variants={menuItemVariants}
+                                onClick={() => setProfileMenuOpen(false)}
+                                onMouseEnter={() => setHighlightedMenuItem(label)}
+                                onFocus={() => setHighlightedMenuItem(label)}
+                                className="relative flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm text-zinc-600 transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:text-zinc-300 dark:focus-visible:ring-zinc-600 dark:focus-visible:ring-offset-zinc-900"
+                              >
+                                {isHighlighted ? (
+                                  <motion.div
+                                    layoutId="profile-menu-hover-pill"
+                                    className="absolute inset-0 rounded-xl bg-zinc-100 dark:bg-zinc-800"
+                                    transition={hoverPillTransition}
+                                  />
+                                ) : null}
+
+                                <Icon
+                                  className={cn(
+                                    "relative z-10 size-4 shrink-0 transition-colors duration-150 ease-out",
+                                    isHighlighted
+                                      ? "text-zinc-600 dark:text-zinc-300"
+                                      : "text-zinc-400 dark:text-zinc-500",
+                                  )}
+                                />
+                                <span
+                                  className={cn(
+                                    "relative z-10 transition-colors duration-150 ease-out",
+                                    isHighlighted
+                                      ? "text-zinc-950 dark:text-zinc-100"
+                                      : "text-zinc-600 dark:text-zinc-300",
+                                  )}
+                                >
+                                  {label}
+                                </span>
+                              </motion.button>
+                            );
+                          })}
+
+                          {groupIndex < profileMenuGroups.length - 1 ? (
+                            <motion.div
+                              variants={menuItemVariants}
+                              className="-mx-1.5 my-1 h-px bg-zinc-200 dark:bg-zinc-800"
+                            />
+                          ) : null}
+                        </div>
+                      ))}
+                    </LayoutGroup>
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
 
               <div
                 className={cn(
@@ -439,6 +574,8 @@ export function ProjectSidebar({
                   collapsed ? "justify-between px-2.5 py-2" : "justify-between px-3 py-2.5",
                 )}
               >
+                {/* Left side of the fixed profile dock: avatar plus identity copy.
+                    In collapsed mode the text is removed and only the avatar remains. */}
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 via-orange-400 to-pink-500 text-[13px] font-semibold text-white ">
                     {profileStub.initials}
@@ -456,6 +593,8 @@ export function ProjectSidebar({
                   ) : null}
                 </div>
 
+                {/* Right side of the dock: the trigger that toggles the floating
+                    profile menu rendered above. */}
                 <button
                   ref={profileTriggerRef}
                   type="button"
