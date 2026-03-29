@@ -20,6 +20,7 @@ import {
   MessagesSquare,
   NotebookPen,
   PanelsTopLeft,
+  Plus,
   Sparkles,
   Timer,
 } from "lucide-react";
@@ -118,68 +119,82 @@ export function SidebarItem({
 
   return (
     <div>
-      {/* This is the shared row shell for both leaf items and folders.
-          The row owns hover, active, collapsed, and focus styling. */}
-      <button
-        type="button"
-        onClick={handleClick}
-        className={cn(
-          "group flex w-full items-center rounded-2xl border border-transparent text-left transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-50 dark:focus-visible:ring-zinc-600 dark:focus-visible:ring-offset-zinc-900",
-          collapsed
-            ? "justify-center px-0 py-2.5"
-            : "justify-between px-3 py-2.5",
-          (isItemActive || isBranchActive) &&
-            "border-zinc-300 bg-zinc-200/80 text-zinc-950 shadow-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100",
-          !isItemActive &&
-            !isBranchActive &&
-            "text-zinc-600 hover:border-zinc-200 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:border-zinc-800 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-100",
-        )}
-        
-      >
-        {/* Left cluster: icon plus the text label. In collapsed mode the text is
-            removed, leaving the icon as the primary wayfinding cue. */}
-        <span className="flex min-w-0 items-center gap-3">
-          <span
-            className={cn(
-              "flex size-8 shrink-0 items-center justify-center rounded-xl transition-colors duration-200 ease-out",
-              isItemActive || isBranchActive
-                ? "bg-zinc-950 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-950"
-                : "bg-zinc-200/70 text-zinc-500 group-hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:group-hover:bg-zinc-700",
-            )}
-          >
-            {isFolder && node.icon !== "Archive" ? (
-              isExpanded ? <FolderOpen className="size-4" /> : <FolderClosed className="size-4" />
-            ) : (
-              <Icon className="size-4" />
-            )}
-          </span>
-
-          {!collapsed ? (
-            <span className="min-w-0 space-y-1">
-              <span className="block truncate text-[13px] font-medium">
-                {node.label}
-              </span>
-              
+      <div className="group/sidebar-item relative">
+        {/* This is the shared row shell for both leaf items and folders.
+            The row owns hover, active, collapsed, and focus styling. */}
+        <button
+          type="button"
+          onClick={handleClick}
+          className={cn(
+            "group flex w-full items-center rounded-2xl border border-transparent text-left transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-50 dark:focus-visible:ring-zinc-600 dark:focus-visible:ring-offset-zinc-900",
+            collapsed
+              ? "justify-center px-0 py-2.5"
+              : "justify-between px-3 py-2.5",
+            isItemActive &&
+              "border-zinc-300 bg-zinc-200/80 text-zinc-950 shadow-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100",
+            !isItemActive &&
+              "text-zinc-600 hover:border-zinc-200 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:border-zinc-800 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-100",
+          )}
+        >
+          {/* Left cluster: icon plus the text label. In collapsed mode the text is
+              removed, leaving the icon as the primary wayfinding cue. */}
+          <span className="flex min-w-0 items-center gap-3">
+            <span
+              className={cn(
+                "flex size-8 shrink-0 items-center justify-center rounded-xl transition-colors duration-200 ease-out",
+                isItemActive || isBranchActive
+                  ? "bg-zinc-950 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-950"
+                  : "bg-zinc-200/70 text-zinc-500 group-hover/sidebar-item:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:group-hover/sidebar-item:bg-zinc-700",
+              )}
+            >
+              {isFolder && node.icon !== "Archive" ? (
+                isExpanded ? <FolderOpen className="size-4" /> : <FolderClosed className="size-4" />
+              ) : (
+                <Icon className="size-4" />
+              )}
             </span>
-          ) : null}
-        </span>
 
-        {/* Right cluster: optional badge plus the chevron affordance for folders.
-            This disappears in collapsed mode to keep the rail visually clean. */}
-        {!collapsed ? (
-          <span className="ml-2 flex shrink-0 items-center gap-2">
-            {node.badge ? <Badge className="bg-pink-100 dark:bg-pink-500/20  text-pink-700 dark:text-pink-400 border-pink-200 dark:border-pink-700/20">{node.badge}</Badge> : null}
-            {isFolder ? (
-              <ChevronRight
-                className={cn(
-                  "size-4 text-zinc-400 transition-transform duration-200 ease-out dark:text-zinc-500",
-                  isExpanded && "rotate-90",
-                )}
-              />
+            {!collapsed ? (
+              <span className="min-w-0 space-y-1">
+                <span className="block truncate text-[13px] font-medium">
+                  {node.label}
+                </span>
+              </span>
             ) : null}
           </span>
+
+          {/* Right cluster: optional badge plus the chevron affordance for folders.
+              This disappears in collapsed mode to keep the rail visually clean. */}
+          {!collapsed ? (
+            <span className="ml-2 flex shrink-0 items-center gap-2">
+              {node.badge ? <Badge className="bg-pink-100 dark:bg-pink-500/20  text-pink-700 dark:text-pink-400 border-pink-200 dark:border-pink-700/20">{node.badge}</Badge> : null}
+              {isFolder ? <span className="w-5" aria-hidden="true" /> : null}
+              {isFolder ? (
+                <ChevronRight
+                  className={cn(
+                    "size-4 text-zinc-400 transition-transform duration-200 ease-out dark:text-zinc-500",
+                    isExpanded && "rotate-90",
+                  )}
+                />
+              ) : null}
+            </span>
+          ) : null}
+        </button>
+
+        {!collapsed && isFolder ? (
+          <button
+            type="button"
+            aria-label={`Add to ${node.label}`}
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+            }}
+            className="absolute right-9 top-1/2 z-10 flex size-5 -translate-y-1/2 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-500 opacity-0 pointer-events-none scale-95 transition-all duration-150 ease-out group-hover/sidebar-item:pointer-events-auto group-hover/sidebar-item:scale-100 group-hover/sidebar-item:opacity-100 group-focus-within/sidebar-item:pointer-events-auto group-focus-within/sidebar-item:scale-100 group-focus-within/sidebar-item:opacity-100 hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 dark:focus-visible:ring-zinc-600 dark:focus-visible:ring-offset-zinc-900"
+          >
+            <Plus className="size-3.5" />
+          </button>
         ) : null}
-      </button>
+      </div>
 
       <AnimatePresence initial={false}>
         {shouldShowChildren ? (
@@ -190,7 +205,7 @@ export function SidebarItem({
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden"
           >
             <div className="relative pt-1 pl-8">
