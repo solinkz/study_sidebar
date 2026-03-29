@@ -11,6 +11,7 @@ import {
   FileText,
   FlaskConical,
   Folder,
+  FolderClosed,
   FolderOpen,
   type LucideIcon,
   GitBranch,
@@ -91,6 +92,9 @@ export function SidebarItem({
   const isExpanded = isFolder && expandedFolderIds.has(node.id);
   const isItemActive = node.type === "item" && activeItemId === node.id;
   const isBranchActive = isFolder && branchContainsActive(node, activeItemId);
+  // `Folder` is the safe default for any serialized icon name we do not explicitly map.
+  // That matters here because expanding `Archives` reveals child rows that can also use
+  // folder-like icons, and we never want that render path to crash on an unknown key.
   const Icon = iconMap[node.icon] ?? Folder;
   const shouldShowChildren = isFolder && !collapsed && isExpanded;
   const depthPadding = collapsed ? 0 : depth * 14;
@@ -136,7 +140,11 @@ export function SidebarItem({
                 : "bg-zinc-100 text-zinc-500 group-hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:group-hover:bg-zinc-700",
             )}
           >
-            <Icon className="size-4" />
+            {isFolder && node.icon !== "Archive" ? (
+              isExpanded ? <FolderOpen className="size-4" /> : <FolderClosed className="size-4" />
+            ) : (
+              <Icon className="size-4" />
+            )}
           </span>
 
           {!collapsed ? (
@@ -153,7 +161,7 @@ export function SidebarItem({
             This disappears in collapsed mode to keep the rail visually clean. */}
         {!collapsed ? (
           <span className="ml-2 flex shrink-0 items-center gap-2">
-            {node.badge ? <Badge>{node.badge}</Badge> : null}
+            {node.badge ? <Badge className="bg-pink-100 dark:bg-pink-500/20  text-pink-700 dark:text-pink-400 border-pink-200 dark:border-pink-700/20">{node.badge}</Badge> : null}
             {isFolder ? (
               <ChevronRight
                 className={cn(

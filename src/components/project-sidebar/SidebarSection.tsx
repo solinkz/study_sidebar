@@ -40,12 +40,12 @@ export function SidebarSection({
         <div>
           {/* Expanded mode shows the section heading and item count so the tree
               reads as a set of grouped navigation buckets. */}
-          <div className="flex items-center justify-between px-3">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400 dark:text-zinc-500">
+          <div className="flex items-center gap-1 px-3">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
               {node.label}
             </span>
-            <span className="text-[11px] text-zinc-400 dark:text-zinc-500">
-              {items.length}
+            <span className="text-[11px] text-zinc-400 font-semibold dark:text-zinc-500">
+              ({items.length})
             </span>
           </div>
         </div>
