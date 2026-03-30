@@ -547,7 +547,7 @@ export function ProjectSidebar({
                   "flex min-w-0 items-center transition-[gap] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
                   collapsed ? "gap-0" : "gap-3",
                 )}>
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 via-orange-400 to-pink-500 text-[13px] font-semibold text-white ">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-400 via-fuchsia-400 to-orange-500 text-[13px] font-semibold text-white ">
                     {profileStub.initials}
                   </div>
 
