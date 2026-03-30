@@ -139,7 +139,7 @@ function getInitialExpandedFolders(
 ): Set<string> {
   // The starter opens a couple of folders so the scaffold does not feel empty,
   // then adds the active item's ancestry to guarantee the current location is visible.
-  const openFolders = new Set<string>(["research", "experiments"]);
+  const openFolders = new Set<string>(["experiments"]);
 
   collectFolderIds(data, defaultActiveId).forEach((folderId) => {
     openFolders.add(folderId);
@@ -151,7 +151,7 @@ function getInitialExpandedFolders(
 export function ProjectSidebar({
   data,
   workspaceLabel = "Atlas Lab",
-  defaultActiveId = "customer-support-signal-review",
+  defaultActiveId = "prompt-routing-test",
   defaultCollapsed = false,
 }: ProjectSidebarProps) {
   // Core study state:

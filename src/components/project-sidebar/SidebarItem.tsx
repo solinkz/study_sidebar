@@ -161,7 +161,13 @@ export function SidebarItem({
               )}
             >
               {isFolder && node.icon !== "Archive" ? (
-                isExpanded ? <FolderOpen className="size-4" /> : <FolderClosed className="size-4" />
+                isExpanded ? (
+                  <FolderOpen className="size-4 transition-transform duration-200 ease-out group-hover/sidebar-item:-rotate-3 group-hover/sidebar-item:scale-110" />
+                ) : (
+                  <FolderClosed className="size-4 transition-transform duration-200 ease-out group-hover/sidebar-item:-rotate-6 group-hover/sidebar-item:scale-110" />
+                )
+              ) : isFolder && node.icon === "Archive" ? (
+                <Archive className="size-4 transition-transform duration-200 ease-out group-hover/sidebar-item:-translate-y-px group-hover/sidebar-item:scale-110" />
               ) : (
                 <Icon className="size-4" />
               )}
