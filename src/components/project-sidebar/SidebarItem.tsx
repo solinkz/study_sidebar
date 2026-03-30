@@ -274,7 +274,7 @@ export function SidebarItem({
               {shouldShowGuide ? (
                 <div
                   aria-hidden="true"
-                  className="absolute top-0 -mt-4 bottom-3 border-l border-dashed border-zinc-300/90 dark:border-zinc-600/90"
+                  className="absolute top-0 -mt-4 bottom-3 border-l border-double border-zinc-300/90 dark:border-zinc-600/90"
                   style={{ left: 28 + depthPadding }}
                 />
               ) : null}

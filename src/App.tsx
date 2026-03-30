@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Analytics } from "@vercel/analytics/react";
 
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ProjectSidebar } from "@/components/project-sidebar/ProjectSidebar";
@@ -44,6 +45,8 @@ function App() {
           defaultActiveId="customer-support-signal-review"
         />
       </div>
+
+      <Analytics />
     </main>
   );
 }
